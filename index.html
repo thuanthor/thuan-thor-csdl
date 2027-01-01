@@ -422,6 +422,32 @@ footer{gap:10px;font-size:.78rem}.btn{font-size:.87rem;padding:10px 14px}.tabs a
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+.viz{margin:20px 0 0;background:radial-gradient(ellipse at 50% 45%,#3657ab55,transparent 73%),#0919329c;border:1px solid #a8ceff50;border-radius:19px;overflow:hidden;color:#f3f7ff}
+.viz header,.vsteps,.vflow,.viz figcaption{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.viz header{position:static;padding:16px 16px 0;background:none;font-size:1rem;font-weight:700;line-height:1.45}
+.viz header svg,.viz figcaption svg{color:#8eeaff}
+.vsteps{padding:12px 14px;gap:6px}
+.vsteps button{padding:8px 11px;border-radius:14px;background:#a4bbfe12;border:1px solid #abcaff33;color:#c9dcfe;font-size:.84rem;font-weight:600}
+.vsteps button:hover,.vsteps button[aria-pressed=true]{background:linear-gradient(160deg,#647cff,#3452bb);border-color:#a9caff;color:white}
+.vscene{padding:20px 12px;background-image:radial-gradient(#96cfff24 1px,transparent 1px);background-size:16px 16px;display:grid;align-content:center;gap:13px;min-height:162px;text-align:center;font-size:clamp(.83rem,1.1vw,.98rem)}
+.vflow{justify-content:center;gap:7px;flex-wrap:nowrap}
+.vnode{display:grid;justify-items:center;gap:5px;background:linear-gradient(145deg,#4764bd70,#263a7140);border:1px solid #9dbdff77;border-radius:14px;min-width:0;flex:1;max-width:162px;padding:13px 2px;overflow-wrap:anywhere}
+.vnode svg{width:30px;height:30px;color:#a8caff}
+.vnode small{color:inherit;font-size:.92em}
+.vflow>i{color:#84e9ff;font-style:normal;font-size:1.3em}
+.vgrid{width:100%;max-width:490px;margin:auto;display:grid;gap:2px;border-radius:10px;overflow:hidden}
+.vgrid>*{background:#23375e;padding:9px 3px;overflow-wrap:anywhere}
+.vgrid>b{background:#4059a6}
+.viz .vyes{color:#a2ffe1;background:#145058;box-shadow:inset 0 0 0 1px #66ffd778}
+.viz .vno{color:#ffcfcd;background:#652f49;box-shadow:inset 0 0 0 1px #ffa49688}
+.viz .vyes svg{color:inherit}
+.viz figcaption{flex-wrap:nowrap;border-top:1px solid #99caff30;padding:13px 16px;background:#92beff0d;color:#deebff;font-size:.93rem;line-height:1.6}
+.viz .venn{width:100%;height:auto;max-width:380px;margin:auto;font-size:16px;font-weight:600}
+.vbar{display:flex;height:32px;border-radius:9px;overflow:hidden;gap:2px}
+.vbar span{display:grid;place-items:center;background:#445eaf}
+.vbar span:nth-child(even){background:#6f56b4}
+@media(max-width:600px){.vscene{padding:16px 6px}.vflow{gap:3px}.vnode{font-size:.9em}.vsteps button{font-size:.8rem;padding:8px}.viz header,.viz figcaption{padding-inline:11px}}
+
 </style></head>
 <body>
 <div class="wall" aria-hidden="true"></div><header id="top"></header>
@@ -660,12 +686,85 @@ function pick(a){return a.slice().sort(()=>Math.random()-.5)}
 function test(l){
  return `<div class="question" data-question="${l.id}"><h3>${l.q}</h3><div class="options">${pick([0,1,2]).map((k,i)=>`<button class="choice" data-act="answer:${k}"><span>${'ABC'[i]}</span>${esc(l.choices[k])}</button>`).join('')}</div><div aria-live="polite" class="result"></div></div>`
 }
+function visualLesson(id){
+ const node=(ic,label,sub='',active=false)=>'<div class="vnode '+(active?'vyes':'')+'">'+icon(ic)+'<b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+ const flow=(...items)=>'<div class="vflow">'+items.join('<i>→</i>')+'</div>';
+ const grid=str=>{
+  const rows=str.split('/').map(row=>row.split('|'));
+  return '<div class="vgrid" style="grid-template-columns:repeat('+rows[0].length+',minmax(0,1fr))">'+rows.map((row,i)=>row.map(cell=>{
+   const tag=i?'span':'b',mark=cell[0],cls=mark==='~'?'vyes':mark==='!'?'vno':'';
+   return '<'+tag+' class="'+cls+'">'+esc(cls?cell.slice(1):cell)+'</'+tag+'>'
+  }).join('')).join('')+'</div>'
+ };
+ const sv=(name,code,on)=>node('user-round',name,code,on);
+ const pair=(a,b)=>flow(grid(a),grid(b));
+ const sets=(sql=false)=>['Ba vùng của hai tập hợp',...['Hợp ∪','Giao ∩','Hiệu R − S'].map((t,i)=>{
+  const a=sql?'SINHVIEN':'R',b=sql?'DANGKY':'S';
+  return [sql?['UNION','INTERSECT','EXCEPT'][i]:t,
+  '<svg class="venn" viewBox="0 0 300 162" aria-hidden="true"><defs><clipPath id="vOverlap"><circle cx="190" cy="90" r="66"/></clipPath></defs><circle cx="110" cy="90" r="66" fill="'+(i===1?'#21365e':'#126869')+'"/><circle cx="190" cy="90" r="66" fill="'+(i===0?'#126869':'#21365e')+'"/><circle cx="110" cy="90" r="66" clip-path="url(#vOverlap)" fill="'+(i===2?'#21365e':'#126869')+'"/><g fill="none" stroke-width="2"><circle cx="110" cy="90" r="66" stroke="#87deff"/><circle cx="190" cy="90" r="66" stroke="#ccb5ff"/></g><g fill="white" text-anchor="middle"><text x="86" y="17">'+a+'</text><text x="214" y="17">'+b+'</text><text x="86" y="84">01</text><text x="86" y="110">03</text><text x="150" y="96">02</text>'+(sql?'':'<text x="214" y="96">04</text>')+'</g></svg>',
+  (sql?['Tất cả mã sinh viên, mỗi mã xuất hiện một lần → 01, 02, 03.','Mã có ở cả hai bảng → 02 đã đăng ký.','Mã chỉ có trong SINHVIEN → 01 và 03 chưa đăng ký.'][i]:['Lấy cả hai tập, chỉ ghi 02 một lần → {01, 02, 03, 04}.','Chỉ giữ phần chung của R và S → {02}.','Bỏ khỏi R những phần tử có trong S → {01, 03}.'][i])]
+ })];
+ const join=['Ghép sinh viên với đúng lớp',
+ ['Hai bảng',grid('Họ tên|MALOP/An|~L01/Hà|~L02')+grid('MALOP|Tên lớp/~L01|Tin 1/~L02|Tin 2'),'S là bảng SINHVIEN, L là bảng LOP. Dùng MALOP để tìm lớp của từng sinh viên.'],
+ ['Tích 2 × 2',grid('Tên|S.MALOP|L.MALOP|Lớp/An|~L01|~L01|Tin 1/An|!L01|!L02|Tin 2/Hà|!L02|!L01|Tin 1/Hà|~L02|~L02|Tin 2'),'Có bốn cặp có thể ghép. Hai cặp màu đỏ có mã lớp khác nhau.'],
+ ['Kết quả JOIN',grid('HOTEN|TENLOP/An|~Tin 1/Hà|~Tin 2'),'Giữ cặp có cùng MALOP rồi lấy hai cột tên. Đây là cách hình dung phép kết, hệ quản trị có thể thực hiện hiệu quả hơn.']];
+ const group=['Lớp nào có ít nhất hai sinh viên?',
+ ['Dữ liệu',grid('MASV|MALOP/SV01|~L01/SV02|L02/SV03|~L01'),'SV01 và SV03 cùng lớp dù hai dòng không nằm cạnh nhau.'],
+ ['Gom nhóm',grid('MALOP|Sinh viên|COUNT(*)/L01|01, 03|~2/L02|02|1'),'Mỗi mã lớp tạo một nhóm. COUNT(*) đếm số dòng trong nhóm.'],
+ ['Lọc nhóm',grid('MALOP|SOSV/~L01|~2'),'Chỉ L01 thỏa SOSV ≥ 2. Trong SQL, HAVING lọc sau khi gom nhóm.']];
+ const every=['Ai đã đăng ký tất cả các môn?',
+ ['Đăng ký',grid('Sinh viên|Môn A|Môn B/An|~✓|~✓/Bình|~✓|!Thiếu'),'Cần đủ cả A và B. Mỗi ô cho biết một cặp sinh viên và môn học có tồn tại hay không.'],
+ ['Tìm môn thiếu',grid('Sinh viên|Môn còn thiếu/An|~Không có/Bình|!B'),'Với mỗi người, thử tìm một môn mà người đó chưa đăng ký.'],
+ ['Kết quả',grid('Sinh viên|Đủ A và B/~An|~✓'),'An không thiếu môn nào. Đây là ý nghĩa của phép chia và hai lớp NOT EXISTS.']];
+ const cls=()=>node('school','Lớp','L01',true);
+ const views=[
+ ['Đường đi của một truy vấn',...[0,1,2].map(i=>[['Yêu cầu','Xử lý','Trả kết quả'][i],
+ flow(...[['panels-top-left','Cổng SV','Ứng dụng'],['database','SQL Server','Hệ quản trị'],['table-2','Bảng điểm','Dữ liệu']].map((x,j)=>node(...x,j===i)))+(i===2?grid('MASV|Môn|Điểm/SV01|CSDL|~9'):''),
+ ['An bấm xem điểm. Cổng sinh viên gửi yêu cầu lấy điểm của SV01.','SQL Server kiểm tra quyền truy cập và tìm dòng ứng với SV01 trong bảng điểm.','Hệ quản trị trả kết quả cho ứng dụng. An thấy điểm Cơ sở dữ liệu là 9.'][i]])],
+ ['Một cá thể hay cả tập?',...['Thực thể','Tập thực thể'].map((t,i)=>[t,'<b>SINHVIEN</b><div class="vflow">'+sv('Nguyễn An','SV01',true)+sv('Trần Hà','SV02',i)+sv('Lê Bình','SV03',i)+'</div>',i?'Ba sinh viên cùng kiểu tạo thành một tập thực thể SINHVIEN.':'Nguyễn An có mã SV01 là một thực thể cụ thể.'])],
+ ['Đọc thuộc tính của An',
+ ['Khóa',flow(node('key-round','MASV','SV01',true),sv('An','SINHVIEN')),'Hai người có thể cùng tên An. MASV phân biệt từng người.'],
+ ['Đa trị',pair('MASV/SV01','Số điện thoại/~09…12/~08…34'),'Một sinh viên có hai số điện thoại, nên SDT là thuộc tính đa trị.'],
+ ['Suy diễn',flow(node('calendar-days','Ngày sinh','02/05/2006'),node('clock-3','Tuổi','20',true)),'Ngày 02/05/2026, An tròn 20 tuổi. Tuổi được tính từ ngày sinh và ngày xét.']],
+ ['Vì sao phải biết chương thuộc sách nào?',
+ ['Chỉ dùng STT',grid('Sách|STT|Chương/S01|!1|Mở đầu/S02|!1|Khái niệm'),'Cả hai sách đều có chương 1. Chỉ biết STT thì chưa tìm được đúng chương.'],
+ ['Ghép khóa',grid('MASACH|STT|Chương/~S01|~1|Mở đầu/~S02|~1|Khái niệm'),'Khóa của chương gồm mã sách và số thứ tự. Cặp (S02, 1) xác định chương Khái niệm.']],
+ ['Đọc hai chiều của quan hệ THUỘC',
+ ['Từ sinh viên',flow(sv('An','SV01'),node('network','Thuộc','(1,1)'),cls()),'Mỗi sinh viên phải thuộc đúng một lớp.'],
+ ['Từ lớp',flow(cls(),node('network','Có','(0,n)'),node('graduation-cap','An, Hà,…','Sinh viên')),'Một lớp có thể chưa có sinh viên hoặc có nhiều sinh viên.']],
+ ['Đọc bảng LOP',['Một bộ',grid('MALOP|TENLOP|MAKHOA/~L01|~Tin học 1|~CNTT/L02|Tin học 2|CNTT'),'Dòng được tô là một bộ gồm ba giá trị của cùng một lớp.'],['Một cột',grid('MALOP|TENLOP|~MAKHOA/L01|Tin học 1|~CNTT/L02|Tin học 2|~CNTT'),'MAKHOA nhận các mã khoa hợp lệ. Cùng một mã có thể xuất hiện ở nhiều lớp.']],
+ ['Khóa nào nối hai bảng?',['Khóa chính',grid('~MASV|HOTEN|MALOP/~SV01|An|L01/~SV02|An|L01'),'MASV là khóa chính. Cặp (MASV, HOTEN) cũng duy nhất nhưng thừa HOTEN, nên chỉ là siêu khóa.'],['Khóa ngoại',pair('MASV|MALOP/SV01|~L01/SV02|~L01','MALOP|Lớp/~L01|Tin 1'),'Hai khóa ngoại L01 cùng tham chiếu một khóa chính trong LOP.']],
+ ['Tách số điện thoại khỏi SINHVIEN',['Trước',grid('MASV|Tên|SDT/SV01|An|!09…12, 08…34'),'Một ô đang chứa hai số điện thoại.'],['Sau',grid('MASV|Tên/~SV01|An')+grid('MASV|SDT/~SV01|09…12/~SV01|08…34'),'Bảng DIENTHOAI lưu từng số trên một dòng. Khóa ghép (MASV, SDT) tránh ghi trùng.']],
+ ['Đặt khóa ngoại ở đâu?',['1–1',pair('Hồ sơ|MASV/H01|~SV01','MASV|Tên/~SV01|An'),'Đặt MASV làm khóa ngoại UNIQUE trong HOSO để mỗi sinh viên có tối đa một hồ sơ.'],['1–N',pair('MASV|MALOP/01|~L01/02|~L01','MALOP/~L01'),'Đặt MALOP bên nhiều, tức SINHVIEN. Nhiều dòng cùng tham chiếu một lớp.'],['N–M',grid('MASV|MAMH|Điểm/~01|~CSDL|9/~01|~LT|8/~02|~CSDL|7'),'Tạo bảng trung gian DANGKY. Mỗi cặp sinh viên và môn học có một điểm.']],
+ sets(),['Lọc dòng rồi chọn cột',['Bảng gốc',grid('MASV|HOTEN|NAMSINH/01|An|2006/02|Hà|2005/03|Bình|2006'),'Mục tiêu là lấy tên sinh viên sinh năm 2006.'],['σ Chọn',grid('MASV|HOTEN|NAMSINH/~01|~An|~2006/02|Hà|2005/~03|~Bình|~2006'),'σ giữ hai dòng sinh năm 2006. Hà bị loại.'],['π Chiếu',grid('HOTEN/~An/~Bình'),'π chỉ giữ cột HOTEN và loại các giá trị trùng nếu có.']],join,every,group,
+ ['Theo dõi bảng NHOM',['CREATE',grid('MANHOM|TENNHOM')+'<span>0 dòng</span>','CREATE TABLE tạo cấu trúc bảng. MANHOM là khóa chính, TENNHOM không được NULL.'],['INSERT',grid('MANHOM|TENNHOM/~1|~Tin học'),'Thêm nhóm có mã 1.'],['UPDATE',grid('MANHOM|TENNHOM/1|~Tin học A'),'Đổi tên nhóm có MANHOM = 1. Khóa chính giữ nguyên.'],['DELETE',grid('MANHOM|TENNHOM')+'<span>0 dòng</span>','Xóa dòng có MANHOM = 1. Bảng vẫn tồn tại.']],
+ ['Từ bảng gốc đến danh sách đã sắp xếp',['FROM',grid('MASV|HOTEN|NAMSINH/01|An|2006/02|Bình|2004/03|Hà|2005'),'Đọc dữ liệu từ SINHVIEN.'],['WHERE',grid('MASV|HOTEN|NAMSINH/01|An|~2006/02|Bình|!2004/03|Hà|~2005'),'BETWEEN 2005 AND 2006 giữ cả hai năm biên, loại 2004.'],['ORDER BY',grid('MASV|HOTEN|NAMSINH/03|Hà|~2005/01|An|~2006'),'Năm nhỏ hơn đứng trước. Nếu trùng năm, so sánh tiếp MASV.']],join,group,sets(true),every,
+ ['Miền điểm hợp lệ',...['NULL','0','9','10','11'].map((n,i)=>['Điểm '+n,grid('Bối cảnh|DIEM|Kết quả/DANGKY|'+(i===4?'!':'~')+n+'|'+(i===4?'!Vi phạm':'~Hợp lệ'))+'<div class="vbar"><span style="flex:1;background:#652f49">&lt; 0</span><span style="flex:3;background:#126869">0 ≤ điểm ≤ 10</span><span style="flex:1;background:#652f49">&gt; 10</span></div>',i===0?'Quy tắc cho phép NULL nếu chưa nhập điểm.':i===4?'11 vượt quá 10. Cần kiểm tra khi thêm lượt đăng ký hoặc sửa điểm.':'Điểm thuộc đoạn đóng từ 0 đến 10, kể cả hai đầu mút.'])],
+ ['Mỗi sinh viên có tìm thấy lớp?',...['Lớp tồn tại','Thiếu lớp'].map((t,i)=>[t,pair('SV|Lớp/An|~L01/Hà|'+(i?'!L03':'~L02'),'MALOP/~L01/L02'),i?'Không có L03. Chỉ một trường hợp của Hà cũng đủ bác bỏ mệnh đề “mọi sinh viên đều có lớp”.':'Với mọi (∀) sinh viên, tồn tại (∃) ít nhất một lớp cùng mã.'])],
+ ['Khi nào khóa ngoại có thể bị lỗi?',...['Thêm','Xóa','Sửa'].map((t,i)=>[t,grid('Quan hệ|Thêm|Xóa|Sửa/SINHVIEN|'+(i===0?'!+':' +')+'|−|'+(i===2?'!+':' +')+'/LOP|−|'+(i===1?'!+':' +')+'|'+(i===2?'!+':' +')),['Dấu + là thao tác cần kiểm tra. Thêm sinh viên với mã lớp chưa tồn tại sẽ gây lỗi.','Xóa L01 có thể khiến sinh viên đang tham chiếu L01 mất lớp.','Đổi MALOP ở một trong hai bảng có thể làm mất liên kết. Đổi tên lớp không ảnh hưởng.'][i]])],
+ ['Đổi chiều yêu cầu, đổi kết quả',['Mỗi SV có lớp',grid('Sinh viên|Lớp|Tìm thấy?/An|L01|~Có/Hà|L01|~Có'),'Có hai lớp L01 và L02. Cả An và Hà đều học L01 nên yêu cầu này đúng.'],['Mỗi lớp có SV',grid('Lớp|Sinh viên|Sĩ số/L01|An, Hà|~2/L02|Không có|!0'),'Cùng dữ liệu nhưng L02 trống. Thêm lớp mới hoặc chuyển sinh viên cuối cùng đi có thể vi phạm yêu cầu này.']],
+ ['Gợi ý chia 75 phút',...['Đọc & thiết kế','Truy vấn','Kiểm tra'].map((t,i)=>[t,'<div class="vbar">'+[5,13,12,15,15,10,5].map((m,j)=>'<span style="flex:'+m+';'+([0,0,0,1,1,2,2][j]===i?'background:#126869':'')+'">'+m+'</span>').join('')+'</div><b>'+['0 → 30 phút','30 → 60 phút','60 → 75 phút'][i]+'</b>',['Đọc đề 5 phút, vẽ ERD 13 phút, chuyển sang lược đồ 12 phút.','Dành 15 phút cho đại số quan hệ và 15 phút cho SQL.','Viết ràng buộc toàn vẹn trong 10 phút, dành 5 phút cuối soát bài.'][i]])],
+ ['Môn A cần học gì trước?',['Sơ đồ',flow(node('book-open','Môn A','Cần học'),node('git-branch','Yêu cầu','Cả hai'),node('library','B và C','Học trước',true)),'A cần cả B và C. Cả ba đều là thực thể trong MONHOC.'],['Bảng DIEUKIEN',grid('MAMH|MAMH_TRUOC/A|~B/A|~C'),'Mỗi môn tiên quyết tạo một dòng. Hai mã cùng tạo khóa chính.']],
+ ['Đếm công văn của một đơn vị',['Kết trực tiếp',grid('Gửi / Nhận|1|2|3|4|5|6/G1|!×|!×|!×|!×|!×|!×/G2|!×|!×|!×|!×|!×|!×'),'Hai văn bản gửi và sáu văn bản nhận tạo 12 cặp khi kết theo đơn vị. Đếm dòng lúc này sẽ sai.'],['Gom trước',grid('Đơn vị|Gửi ≥ 2|Nhận > 5/A|~2|~6/B|~3|!5'),'Gom riêng từng luồng trong tháng 7/2026. Chỉ A thỏa cả hai điều kiện.']],
+ ['Đếm sản phẩm khuyến mãi của khách K1',['Lượt mua',grid('Đơn|Danh mục|Sản phẩm/01|~A|~P1/02|~A|~P1/03|B|P1'),'Ba lượt mua, trong đó khách mua lại sản phẩm (A, P1).'],['Loại trùng',grid('MAKH|MADM|MASP/K1|~A|P1/K1|~B|P1'),'Hai sản phẩm vì danh mục khác nhau. Đếm mỗi cặp mã một lần cho K1.'],['So giới hạn',grid('Khách|Số SP|Tối đa 5/K1|2|~Đạt/K2|5|~Đạt/K3|6|!Vượt'),'Đúng 5 vẫn hợp lệ. Khách K3 vượt giới hạn một sản phẩm.']]
+ ];
+ const [title,...steps]=views[id];
+ return '<figure class="viz"><header>'+icon('presentation')+title+'</header><div class="vsteps">'+steps.map(([label],i)=>'<button type="button" data-visual="'+i+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join('')+'</div><div aria-live="polite">'+steps.map(([,art,caption],i)=>'<div data-frame="'+i+'" '+(i?'hidden':'')+'><div class="vscene">'+art+'</div><figcaption>'+icon('lightbulb')+caption+'</figcaption></div>').join('')+'</div></figure>'
+}
+document.addEventListener('click',event=>{
+ const control=event.target.closest('[data-visual]');
+ if(!control)return;
+ const figure=control.closest('.viz');
+ figure.querySelectorAll('[data-visual]').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
+ figure.querySelectorAll('[data-frame]').forEach(f=>f.hidden=f.dataset.frame!==control.dataset.visual);
+});
+
 function lesson(id){
  const l=lessons[id]||lessons[0],c=chapters[l.ch];
  S.last=l.id;S.started=true;save();
  return `${back('hoc','Bài học')}<div class="split" style="margin-top:0"><article class="sheet">
  <div class="spread wraprow"><span class="tag">Chương ${l.ch+1} · Bài ${l.num}</span>${btn('bookmark:'+l.id,S.saved.includes(l.id)?'Đã lưu':'Lưu bài',S.saved.includes(l.id)?'book-marked':'bookmark','textbtn')}</div>
- <h1>${l.title}</h1><p>${l.body}</p>
+ <h1>${l.title}</h1><p>${l.body}</p>${visualLesson(l.id)}
  <h2>Ví dụ</h2><pre>${esc(l.example)}</pre><p>${l.note}</p>
  <h2>Đối chiếu slide gốc</h2>${resource("preview/"+c.file+"-"+l.page+".jpg")?`<button data-act="image:preview/${c.file}-${l.page}.jpg" class="full" aria-label="Phóng to slide"><img class="preview" src="${resource(`preview/${c.file}-${l.page}.jpg`)}" alt="Slide trang ${l.page}"></button>`:localButton()}
  <div class="spread wraprow">${pdf(c.file,'Đọc trang '+l.range,parseInt(l.range),'textbtn')}<small>Ảnh trang ${l.page} · Nguyễn Ngọc Phú Tỷ</small></div>
